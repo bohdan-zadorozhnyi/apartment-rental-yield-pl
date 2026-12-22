@@ -1,0 +1,6 @@
+# Versions get pinned in Stage 6 (Deploy and submit), after everything works.
+pandas
+numpy
+matplotlib
+seaborn
+streamlit

@@ -1,0 +1,16 @@
+# Raw Kaggle files: too large, and anyone can download them from Kaggle
+data/raw/*
+!data/raw/.gitkeep
+
+# The database is rebuilt by Scripts/build_database.py
+*.db
+*.db-journal
+
+# Python and editor files
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/
