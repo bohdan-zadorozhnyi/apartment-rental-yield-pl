@@ -76,9 +76,9 @@ def sidebar_filters(latest, prices):
     building_types = st.sidebar.multiselect(
         "Building type", list(BUILDING_TYPES.values()), default=list(BUILDING_TYPES.values())
     )
-    max_distance = float(latest["centreDistance"].max())
+    max_distance = float(round(latest["centreDistance"].max() + 0.5))
     distance = st.sidebar.slider(
-        "Distance from the centre (km)", 0.0, round(max_distance + 0.5), (0.0, round(max_distance + 0.5)), step=0.5
+        "Distance from the centre (km)", 0.0, max_distance, (0.0, max_distance), step=0.5
     )
 
     # Yields need both prices, and rent data starts in November 2023
@@ -135,8 +135,8 @@ def data_tab(latest):
         st.markdown("**Missing values in the raw data (% of rows)**")
         missing = pd.read_csv(CLEAN_DIR / "missing_before.csv")
         st.dataframe(missing.pivot(index="column", columns="offer_type", values="missing_pct").fillna(0))
-    st.caption("Missing build type and material became 'unknown', missing distances were filled with "
-                   "the city median, floor and build year stay empty where unknown.")
+    st.caption("Missing building type, material and condition became 'unknown', missing distances were "
+               "filled with the city median, floor and build year stay empty where unknown.")
 
     st.markdown("**Offers per city (SQL query 1, all data)**")
     by_city = offers_by_city().pivot(index="city", columns="offer_type", values=["offers", "avg_price"])
@@ -163,11 +163,13 @@ def data_tab(latest):
     with middle:
         show(plots.plot_correlations(latest, offer_type))
     st.caption("Total price follows size, but price per m² is almost unrelated to size and, across all "
-                "cities together, to the distance from the centre.")
+               "cities together, to the distance from the centre.")
 
 
 def overview_tab(latest):
     st.subheader("Overview")
+    st.write("Which cities give the highest gross yield (H1)? Gross yield is twelve months of rent divided by "
+             "the purchase price, both taken as medians per m² of the latest price of each offer.")
     if not has_both_offer_types(latest):
         return
     cities = city_yield(latest).dropna(subset=["gross_yield"])
@@ -191,11 +193,13 @@ def overview_tab(latest):
 
     show(plots.plot_price_by_city(latest))
     st.caption("Warsaw, Kraków and Gdańsk are the most expensive to buy. Rents differ between cities "
-                "less than sale prices do, which is why cheaper cities yield more.")
+               "less than sale prices do, which is why cheaper cities yield more.")
 
 
 def segments_tab(latest):
     st.subheader("Segments")
+    st.write("Within a city, which flats yield the most (H2)? Yields are compared by size band, with extra "
+             "SQL views on parking spaces and on offers priced below similar flats.")
     if not has_both_offer_types(latest):
         return
     min_offers = st.slider("Minimum rent offers for a group's own yield", 10, 100, MIN_RENT_OFFERS, step=5)
@@ -203,7 +207,7 @@ def segments_tab(latest):
 
     left, right = st.columns(2)
     with left:
-        show(plots.plot_segment_yield(segments))
+        show(plots.plot_segment_yield(segments, min_offers))
         st.caption(f"Groups with fewer than {min_offers} rent offers show their whole city's yield (*). "
                    "Small flats have the highest yield in most cities.")
     with right:
@@ -216,7 +220,7 @@ def segments_tab(latest):
     st.markdown("**Extra price per m² for a parking space, sale offers (SQL query 8, all data)**")
     st.dataframe(parking_premium(), hide_index=True)
 
-    st.markdown("**Sale offers cheaper per m² than the average of their size band (SQL query 6)**")
+    st.markdown("**Sale offers cheaper per m² than the average of their size band (SQL query 6, all data)**")
     city = st.selectbox("City", sorted(latest["city"].unique()), key="below_average_city")
     cheaper = below_group_average(city)
     st.write(f"{len(cheaper):,} sale offers in {city} are below the average of their size band. The 20 cheapest:")
@@ -225,6 +229,8 @@ def segments_tab(latest):
 
 def trends_tab(prices, filters):
     st.subheader("Trends")
+    st.write("How did yields change over time, and did sale prices or rents drive the change (H3)? "
+             "The months are set in the sidebar.")
     rent_months = prices[prices["offer_type"] == "rent"]
     if not has_both_offer_types(prices) or rent_months["month"].nunique() < 2:
         st.info("Choose at least two months with data in the sidebar to see trends.")
@@ -236,7 +242,10 @@ def trends_tab(prices, filters):
     chosen = st.multiselect("Cities on the chart", available, default=default)
     if len(chosen) > 0:
         show(plots.plot_monthly_yield(monthly, chosen))
-        st.caption("Gross yields fell in every city between November 2023 and June 2024.")
+        by_city = monthly.pivot(index="city", columns="month", values="gross_yield")
+        fell = (by_city.iloc[:, -1] < by_city.iloc[:, 0]).sum()
+        st.caption(f"Gross yield fell in {fell} of {len(by_city)} cities between {by_city.columns[0]} "
+                   f"and {by_city.columns[-1]}.")
     else:
         st.info("Choose at least one city.")
 
@@ -267,7 +276,9 @@ def calculator_tab(latest):
     st.subheader("Investor calculator")
     if not has_both_offer_types(latest):
         return
-    st.write("Pick a city and a flat size to see typical prices, then change any value and press Calculate.")
+    st.write("What does one flat earn after costs? The calculator turns gross yield into net yield: rent for "
+             "the months the flat is let, minus the rental tax and the owner's yearly costs. Pick a city and a "
+             "flat size to see typical prices, then change any value and press Calculate.")
 
     left, right = st.columns(2)
     city = left.selectbox("City", sorted(latest["city"].unique()), key="calculator_city")
@@ -342,6 +353,7 @@ def calculator_tab(latest):
 
 def conclusions_tab(latest, prices):
     st.subheader("Conclusions")
+    st.write("The answer to each research question, with the numbers behind it and the plot that shows it.")
     st.caption("Computed on all the data. The sidebar filters do not apply here.")
 
     cities = city_yield(latest)
@@ -349,6 +361,7 @@ def conclusions_tab(latest, prices):
     top = ", ".join(f"{r.city} {r.gross_yield:.1f}%" for r in cities.head(3).itertuples())
     bottom = ", ".join(f"{r.city} {r.gross_yield:.1f}%" for r in cities.tail(3).itertuples())
     st.write(f"Highest: {top}. Lowest: {bottom}.")
+    st.caption("Shown in 'Gross yield by city' and 'Price per m² by city' (Overview tab).")
 
     st.markdown("#### H2: within a city, small flats (up to 40 m²) yield more than larger flats - supported")
     segments = segment_yield(latest)
@@ -358,6 +371,7 @@ def conclusions_tab(latest, prices):
     st.dataframe(by_band.round(2).rename("median gross yield over cities (%)").to_frame(), width="content")
     st.write(f"Small flats have the highest yield in {(best_band == 'up to 40 m²').sum()} of {len(best_band)} "
              f"cities. Only city and size band groups with at least {MIN_RENT_OFFERS} rent offers are compared.")
+    st.caption("Shown in 'Gross yield by city and size band' and 'Monthly rent against flat size' (Segments tab).")
 
     st.markdown("#### H3: yields fell, mainly because sale prices rose faster than rents - supported")
     index = price_index(prices)
@@ -366,6 +380,7 @@ def conclusions_tab(latest, prices):
     st.write(f"From {index.index[0]} to {index.index[-1]} the median sale price per m² changed by "
              f"{index['sale'].iloc[-1] - 100:+.1f}% and the median rent per m² by {index['rent'].iloc[-1] - 100:+.1f}%. "
              f"The gross yield fell in {fell} of {len(yields)} cities.")
+    st.caption("Shown in 'Gross yield per month' and 'Median sale price and rent per m²' (Trends tab).")
 
     st.markdown("#### Limits of the data")
     st.markdown(

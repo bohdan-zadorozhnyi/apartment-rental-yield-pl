@@ -1,6 +1,5 @@
-# Versions get pinned in Stage 6 (Deploy and submit), after everything works.
-pandas
-numpy
-matplotlib
-seaborn
-streamlit
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+seaborn==0.13.2
+streamlit==1.69.0

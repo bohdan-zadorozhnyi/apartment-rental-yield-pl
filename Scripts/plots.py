@@ -84,10 +84,10 @@ def plot_city_yield(cities):
     return fig
 
 
-def plot_segment_yield(segments):
+def plot_segment_yield(segments, min_rent_offers=30):
     """4. Heatmap of gross yield by city and size band.
 
-    Groups that use the whole-city yield (too few rent offers) are marked with *.
+    Groups that use the whole-city yield (fewer than min_rent_offers rent offers) are marked with *.
     """
     values = segments.pivot(index="city", columns="size_band", values="gross_yield")
     sources = segments.pivot(index="city", columns="size_band", values="source")
@@ -106,7 +106,7 @@ def plot_segment_yield(segments):
 
     fig, ax = plt.subplots(figsize=(8, 7))
     sns.heatmap(values, annot=labels, fmt="", cmap="Greens", ax=ax, cbar_kws={"label": "Gross yield (%)"})
-    ax.set_title("Gross yield by city and size band\n* fewer than 30 rent offers: whole-city yield shown")
+    ax.set_title(f"Gross yield by city and size band\n* fewer than {min_rent_offers} rent offers: whole-city yield shown")
     ax.set_xlabel("")
     ax.set_ylabel("")
     fig.tight_layout(rect=(0, 0.03, 1, 1))
