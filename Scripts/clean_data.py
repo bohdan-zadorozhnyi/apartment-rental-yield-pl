@@ -11,7 +11,7 @@ and writes compressed cleaned files to data/clean/:
     missing_before.csv    share of missing values per column before cleaning
 
 This file only defines functions; nothing runs when it is imported.
-It is used by run_pipeline.py and by eda.ipynb.
+It is used by prepare_data.py and by eda.ipynb.
 """
 
 import re
@@ -208,7 +208,7 @@ def add_groups(df):
     return df
 
 
-# ---------------------------------------------------------------- pipeline
+# ---------------------------------------------------------------- full cleaning
 
 def clean_offers(df, offer_type, log):
     """Run every cleaning step on one offer type and log the row counts."""

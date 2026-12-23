@@ -73,7 +73,7 @@ def plot_city_yield(cities):
     """3. Bar chart of gross yield by city, highest first, with the number of rent offers."""
     data = cities.sort_values("gross_yield")
     fig, ax = plt.subplots(figsize=(9, 6))
-    bars = ax.barh(data["city"], data["gross_yield"], color="tab:green")
+    bars = ax.barh(data["city"], data["gross_yield"], color="forestgreen", edgecolor="black", linewidth=0.8)
     ax.bar_label(bars, labels=[f"{y:.2f}%  ({n:,} rent offers)" for y, n in zip(data["gross_yield"], data["rent_offers"])],
                  padding=3, fontsize=8)
     ax.set_xlim(0, data["gross_yield"].max() * 1.35)

@@ -3,7 +3,7 @@
 Needed only when the cleaned data in data/clean/ is missing (e.g. in a copy of
 the project without data files). Run from the project folder, after putting
 the 19 Kaggle CSV files in data/raw/:
-    python run_pipeline.py
+    python prepare_data.py
 
 Steps:
     1. Clean the raw data              Scripts/clean_data.py
@@ -127,7 +127,7 @@ def check_business_logic():
 
 
 def main():
-    """Run every step in order; any failed check stops the pipeline with an error."""
+    """Run every step in order; any failed check stops the script with an error."""
     print("STEP 1: cleaning the raw data")
     cleaned = clean_all()
 

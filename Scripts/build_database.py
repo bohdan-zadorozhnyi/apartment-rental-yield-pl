@@ -9,7 +9,7 @@ and runs a foreign key check:
     price_snapshots  one row per offer and month: the price, which can change
 
 This file only defines functions; nothing runs when it is imported.
-It is used by run_pipeline.py, and by App.py when the database file is
+It is used by prepare_data.py, and by App.py when the database file is
 missing (for example on the first start on Streamlit Community Cloud).
 """
 
