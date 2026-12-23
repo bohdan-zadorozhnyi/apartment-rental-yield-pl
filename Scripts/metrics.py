@@ -1,4 +1,4 @@
-"""Stage 3 library: yields, rental tax, payback time and the investment calculator.
+"""Yields, rental tax, payback time and the investment calculator.
 
 Functions:
     describe_prices   mean, median, SD, quartiles, skewness, kurtosis per column

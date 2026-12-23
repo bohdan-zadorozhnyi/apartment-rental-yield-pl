@@ -23,7 +23,7 @@ The project has two entry points, `run_pipeline.py` and `App.py`. Everything in 
 | `run_pipeline.py` | **Entry point 1.** Prepares the data for the app: cleaning, database, checks of the queries and the business logic. Needed only when the cleaned data in `data/clean/` is missing |
 | `App.py` | **Entry point 2.** Streamlit dashboard: sidebar filters and six tabs (Data, Overview, Segments, Trends, Investor calculator, Conclusions) |
 | `Scripts/clean_data.py` | Cleans the raw files (types, missing values, duplicates, outliers) and saves compressed cleaned files to `data/clean/` |
-| `Scripts/eda.ipynb` | Independent EDA notebook: explains every cleaning step with its evidence (using the functions from `clean_data.py`), then explores the cleaned data: descriptive statistics, distributions, outliers, correlations and a first look at the hypotheses. Needs only the raw files, writes nothing, and is saved with its outputs, so it can be read without running it |
+| `Scripts/eda.ipynb` | Independent EDA notebook: explains every cleaning step with its evidence (using the functions from `clean_data.py`), then explores the cleaned data: descriptive statistics, distributions, outliers, correlations and a test of the hypotheses. Needs only the raw files, writes nothing, and is saved with its outputs, so it can be read without running it |
 | `Scripts/build_database.py` | Creates the SQLite database with 4 linked tables and loads the cleaned data |
 | `Scripts/queries.py` | The 8 SQL queries (JOINs, GROUP BY, HAVING, CASE WHEN, CTEs, LAG) |
 | `Scripts/metrics.py` | Business logic: yields, rental tax, net yield, payback time, and the `InvestmentScenario` class behind the calculator |
@@ -41,7 +41,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 2. Prepare the data (needs the Kaggle files in data/raw/).
-#    Only needed when data/clean/ is empty, e.g. when starting from the Moodle zip.
+#    Only needed when data/clean/ is empty, e.g. in a copy of the project without data files.
 python run_pipeline.py
 
 # 3. Start the app

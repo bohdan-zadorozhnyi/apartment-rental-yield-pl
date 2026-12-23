@@ -1,4 +1,4 @@
-"""Stage 1 library: clean the raw Kaggle files.
+"""Clean the raw Kaggle files.
 
 clean_all() reads the 19 CSV files in data/raw/ (11 sale files, 8 rent files),
 adds the month taken from each file name, applies one function per
@@ -247,7 +247,7 @@ def clean_offers(df, offer_type, log):
 
 
 def check_cleaned(df, offer_type):
-    """Stop with an error if the cleaned data breaks a rule from the plan."""
+    """Stop with an error if the cleaned data breaks one of the cleaning rules."""
     key_columns = ["id", "city", "month", "price", "squareMeters", "price_per_m2",
                    "centreDistance", *DISTANCE_COLUMNS, *UNKNOWN_CATEGORY_COLUMNS]
     gaps = df[key_columns].isna().sum()

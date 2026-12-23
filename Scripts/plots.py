@@ -1,4 +1,4 @@
-"""Stage 4 library: the 9 Seaborn/Matplotlib plots. Each function takes data and returns a figure.
+"""The 9 Seaborn/Matplotlib plots. Each function takes data and returns a figure.
 
 1. Price per m2, sale and rent (histogram)
 2. Price per m2 by city (box plot)
