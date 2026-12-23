@@ -1,0 +1,13 @@
+offer_type,step,rows_before,rows_after,rows_removed
+sale,loaded,195568,195568,0
+sale,drop part shares ('udział'),195568,195556,12
+sale,same flat attributes in every month,195556,195556,0
+sale,drop same flat listed twice in a month,195556,191536,4020
+sale,drop price per m² outliers (0.1-99.9 pct),191536,191211,325
+sale,fill gaps and add groups (no rows removed),191211,191211,0
+rent,loaded,70847,70847,0
+rent,drop part shares ('udział'),70847,70847,0
+rent,same flat attributes in every month,70847,70847,0
+rent,drop same flat listed twice in a month,70847,69937,910
+rent,drop price per m² outliers (0.1-99.9 pct),69937,69801,136
+rent,fill gaps and add groups (no rows removed),69801,69801,0

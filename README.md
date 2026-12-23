@@ -16,14 +16,17 @@ Download it and put all 19 CSV files (`apartments_pl_YYYY_MM.csv` and `apartment
 
 ## Project structure
 
+The project has two entry points, `run_pipeline.py` and `App.py`. Everything in `Scripts/` is a library: it only defines functions and a class, and nothing runs when it is imported.
+
 | File | What it does |
 | --- | --- |
-| `App.py` | Streamlit dashboard: sidebar filters and six tabs (Data, Overview, Segments, Trends, Investor calculator, Conclusions) |
+| `run_pipeline.py` | **Entry point 1.** Prepares the data for the app: cleaning, database, checks of the queries and the business logic. Needed only when the cleaned data in `data/clean/` is missing |
+| `App.py` | **Entry point 2.** Streamlit dashboard: sidebar filters and six tabs (Data, Overview, Segments, Trends, Investor calculator, Conclusions) |
 | `Scripts/clean_data.py` | Cleans the raw files (types, missing values, duplicates, outliers) and saves compressed cleaned files to `data/clean/` |
-| `Scripts/eda.ipynb` | Exploratory analysis: distributions, missing values, outliers, correlations |
+| `Scripts/eda.ipynb` | Independent EDA notebook: explains every cleaning step with its evidence (using the functions from `clean_data.py`), then explores the cleaned data: descriptive statistics, distributions, outliers, correlations and a first look at the hypotheses. Needs only the raw files, writes nothing, and is saved with its outputs, so it can be read without running it |
 | `Scripts/build_database.py` | Creates the SQLite database with 4 linked tables and loads the cleaned data |
-| `Scripts/queries.py` | The 8 SQL queries (JOINs, aggregations, CTEs, window functions) |
-| `Scripts/metrics.py` | Custom business logic: yields, rental tax, net yield, payback time, rent regression |
+| `Scripts/queries.py` | The 8 SQL queries (JOINs, GROUP BY, HAVING, CASE WHEN, CTEs, LAG) |
+| `Scripts/metrics.py` | Business logic: yields, rental tax, net yield, payback time, and the `InvestmentScenario` class behind the calculator |
 | `Scripts/plots.py` | The 9 Seaborn/Matplotlib plots used in the app |
 | `requirements.txt` | Required Python packages |
 
@@ -37,24 +40,23 @@ python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 2. Clean the raw data (needs the Kaggle files in data/raw/)
-python Scripts/clean_data.py
+# 2. Prepare the data (needs the Kaggle files in data/raw/).
+#    Only needed when data/clean/ is empty, e.g. when starting from the Moodle zip.
+python run_pipeline.py
 
-# 3. Build the database
-python Scripts/build_database.py
-
-# 4. Start the app
+# 3. Start the app
 streamlit run App.py
 ```
 
-The app opens at http://localhost:8501.
+The app opens at http://localhost:8501. The notebook `Scripts/eda.ipynb` is independent of these steps: it can be read as it is, or run again with only the raw files in `data/raw/`.
 
 ## Recommended reading order
 
-1. `Scripts/clean_data.py`: how the raw data is cleaned
-2. `Scripts/eda.ipynb`: what the data looks like
-3. `Scripts/build_database.py`: how the database is built
-4. `Scripts/queries.py`: the SQL queries
-5. `Scripts/metrics.py`: the yield calculations and business rules
-6. `Scripts/plots.py`: the plots
-7. `App.py`: how everything comes together in the dashboard
+1. `run_pipeline.py`: the order of the whole process
+2. `Scripts/clean_data.py`: how the raw data is cleaned
+3. `Scripts/eda.ipynb`: why each cleaning step, and what the data looks like
+4. `Scripts/build_database.py`: how the database is built
+5. `Scripts/queries.py`: the SQL queries
+6. `Scripts/metrics.py`: the yield calculations, business rules and the investment class
+7. `Scripts/plots.py`: the plots
+8. `App.py`: how everything comes together in the dashboard

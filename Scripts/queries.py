@@ -1,16 +1,19 @@
-"""The 8 SQL queries of the project, kept as text, plus a helper to run them.
+"""Stage 2 library: the 8 SQL queries of the project, plus a helper to run them.
 
 1. Offers and average price per city and offer type (3-table JOIN, GROUP BY)
-2. Median price per m2 by city and size band (CTE, ROW_NUMBER)
-3. Yield by city and size band (sale CTE joined to rent CTE)
-4. Month-to-month change in prices and rents (LAG)
-5. Offers that cut their price (first and last snapshot)
-6. Flats priced below their city and size median (JOIN to a CTE)
-7. City and size groups with at least 30 rent offers (HAVING)
-8. Price premium for a parking space (CASE WHEN in an aggregate)
-"""
+2. Latest price of each offer with its city, size band and distance (CTE with MAX, JOIN)
+3. Offers and average price per m2 per city, size band and offer type (4-table JOIN, GROUP BY)
+4. Month-to-month change in the average price per m2 (CTE, LAG ... OVER)
+5. Offers that cut their price, and by how much (CTE with first and last month, two JOINs)
+6. Offers priced below the average of their city and size band (JOIN to a CTE, WHERE)
+7. City and size groups with at least 30 rent offers (GROUP BY, HAVING)
+8. Price premium for a parking space (CASE WHEN inside AVG)
 
-import sqlite3
+SQLite has no median function, so medians are computed in pandas (metrics.py)
+from the rows returned by query 2.
+
+This file only defines queries and functions; nothing runs when it is imported.
+"""
 
 import pandas as pd
 
