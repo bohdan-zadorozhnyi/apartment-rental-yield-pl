@@ -123,7 +123,8 @@ def data_tab(latest):
         "Source: [Apartment Prices in Poland](https://www.kaggle.com/datasets/krzysztofjamroz/apartment-prices-in-poland) "
         "on Kaggle. Monthly snapshots of online offers in the 15 largest Polish cities: sale offers from "
         "August 2023 and rent offers from November 2023, both to June 2024. These are asking prices, "
-        "not transaction prices."
+        "not transaction prices. Comparisons between cities and flats use the latest price of each offer "
+        "listed from November 2023 on, when rent data starts, so sale prices and rents come from the same period."
     )
 
     left, right = st.columns(2)
@@ -148,7 +149,7 @@ def data_tab(latest):
         st.warning("No offers match the filters.")
         return
 
-    st.markdown(f"**Descriptive statistics, {offer_type} offers (latest price of each offer, filtered)**")
+    st.markdown(f"**Descriptive statistics, {offer_type} offers (latest price of each offer from November 2023, filtered)**")
     st.dataframe(describe_prices(selected, ["price", "price_per_m2", "squareMeters"]).round(2))
     st.caption("Total prices are strongly right-skewed (mean above median), so the project uses medians.")
 
@@ -169,7 +170,8 @@ def data_tab(latest):
 def overview_tab(latest):
     st.subheader("Overview")
     st.write("Which cities give the highest gross yield (H1)? Gross yield is twelve months of rent divided by "
-             "the purchase price, both taken as medians per m² of the latest price of each offer.")
+             "the purchase price, both taken as medians per m² of the latest price of each offer listed from "
+             "November 2023 on, when rent data starts.")
     if not has_both_offer_types(latest):
         return
     cities = city_yield(latest).dropna(subset=["gross_yield"])

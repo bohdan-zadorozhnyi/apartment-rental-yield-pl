@@ -14,6 +14,10 @@ import pandas as pd
 
 from Scripts.build_database import DB_PATH
 
+# Rent data starts in November 2023. Yields compare sale prices and rents from the same
+# period, so the latest price of an offer is taken from this month on.
+FIRST_RENT_MONTH = "2023-11"
+
 
 def get_connection(db_path=DB_PATH):
     """Open a connection to the project database."""
@@ -42,12 +46,14 @@ GROUP BY c.display_name, l.offer_type
 ORDER BY c.display_name, l.offer_type
 """
 
-# 2. The latest price of every offer, with its city, size band and location
-#    Used for comparisons between cities: each offer counts once.
+# 2. The latest price of every offer listed from a given month on, with its city, size band and location
+#    Used for comparisons between cities: each offer counts once. Offers last seen before
+#    the start month are left out, so sale prices and rents come from the same period.
 LATEST_OFFERS = """
 WITH latest AS (
     SELECT listing_id, MAX(month) AS month
     FROM price_snapshots
+    WHERE month >= ?
     GROUP BY listing_id
 )
 SELECT l.listing_id,
@@ -139,10 +145,12 @@ ORDER BY change_pct
 """
 
 # 6. Sale offers in one city priced below the average price per m² of their size band in that city
+#    Same period as query 2: the latest price from the start month on.
 BELOW_GROUP_AVERAGE = """
 WITH latest AS (
     SELECT listing_id, MAX(month) AS month
     FROM price_snapshots
+    WHERE month >= ?
     GROUP BY listing_id
 ),
 latest_sale AS (
@@ -215,9 +223,9 @@ def offers_by_city():
     return run_query(OFFERS_BY_CITY)
 
 
-def latest_offers():
-    """Query 2: every offer once, with its latest price."""
-    return run_query(LATEST_OFFERS)
+def latest_offers(start_month=FIRST_RENT_MONTH):
+    """Query 2: every offer listed from start_month on, once, with its latest price."""
+    return run_query(LATEST_OFFERS, params=(start_month,))
 
 
 def monthly_prices():
@@ -235,9 +243,9 @@ def price_cuts():
     return run_query(PRICE_CUTS)
 
 
-def below_group_average(city):
+def below_group_average(city, start_month=FIRST_RENT_MONTH):
     """Query 6: sale offers in one city that are cheaper per m² than their size band average."""
-    return run_query(BELOW_GROUP_AVERAGE, params=(city,))
+    return run_query(BELOW_GROUP_AVERAGE, params=(start_month, city))
 
 
 def groups_with_enough_rent_offers(min_offers=30):
