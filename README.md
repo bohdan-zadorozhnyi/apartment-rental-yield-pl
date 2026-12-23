@@ -3,7 +3,7 @@
 In which of the 15 largest Polish cities, and for which type of flat, does buying to rent give the highest yield?
 
 
-**Public app:** _link added after deployment (Stage 6)_
+**Public app:** https://apartment-rental-yield-pl.streamlit.app
 
 > The app sleeps after 12 hours without visits. If you see a "wake up" button, click it and wait about a minute.
 
